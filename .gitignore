@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# o arquivo que o cofre gera com as senhas
+cofre.json
