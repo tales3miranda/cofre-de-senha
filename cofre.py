@@ -1,6 +1,6 @@
 """
 Cofre de senhas bem simples: guarda um dicionário de senhas num arquivo
-cifrado em disco. Por enquanto só sei encriptar e decriptar o arquivo inteiro.
+cifrado em disco. Dá pra guardar uma senha por serviço e pegar de volta depois.
 """
 
 import json
@@ -22,6 +22,20 @@ def salva(dados):
 
 def abre():
     f = Fernet(CHAVE)
-    with open(ARQUIVO, "rb") as arq:
-        blob = arq.read()
+    try:
+        with open(ARQUIVO, "rb") as arq:
+            blob = arq.read()
+    except FileNotFoundError:
+        # primeira vez, ainda não tem nada guardado
+        return {}
     return json.loads(f.decrypt(blob).decode())
+
+
+def adiciona(servico, usuario, senha):
+    dados = abre()
+    dados[servico] = {"usuario": usuario, "senha": senha}
+    salva(dados)
+
+
+def pega(servico):
+    return abre().get(servico)
