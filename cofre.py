@@ -1,41 +1,54 @@
 """
 Cofre de senhas bem simples: guarda um dicionário de senhas num arquivo
-cifrado em disco. Dá pra guardar uma senha por serviço e pegar de volta depois.
+cifrado em disco, trancado por uma senha mestra. A chave vem da senha mestra,
+não fica mais nada secreto dentro do código.
 """
 
 import json
+import os
+import base64
+import hashlib
 
 from cryptography.fernet import Fernet
 
-# TODO: tirar essa chave fixa daqui, isso é gambiarra. Tem que vir de uma senha.
-CHAVE = b"olMHkX8L5e_H94bB3poNXakkI2Eby4D-OD1Y8HPl2EI="
-
 ARQUIVO = "cofre.json"
+ITERACOES = 200000
+
+# TODO: trocar a senha mestra hoje só dá apagando o cofre e criando de novo.
 
 
-def salva(dados):
-    f = Fernet(CHAVE)
+def deriva(senha_mestra, salt):
+    # PBKDF2 pra transformar a senha mestra numa chave que o Fernet aceita. O
+    # salt é pra duas senhas mestras iguais não gerarem o mesmo arquivo.
+    bruto = hashlib.pbkdf2_hmac("sha256", senha_mestra.encode(), salt, ITERACOES)
+    return base64.urlsafe_b64encode(bruto)
+
+
+def salva(senha_mestra, dados):
+    salt = os.urandom(16)
+    f = Fernet(deriva(senha_mestra, salt))
     blob = f.encrypt(json.dumps(dados, ensure_ascii=False).encode())
     with open(ARQUIVO, "wb") as arq:
-        arq.write(blob)
+        arq.write(salt + blob)  # salt nos primeiros 16 bytes, o resto é o cifrado
 
 
-def abre():
-    f = Fernet(CHAVE)
+def abre(senha_mestra):
     try:
         with open(ARQUIVO, "rb") as arq:
-            blob = arq.read()
+            conteudo = arq.read()
     except FileNotFoundError:
         # primeira vez, ainda não tem nada guardado
         return {}
+    salt, blob = conteudo[:16], conteudo[16:]
+    f = Fernet(deriva(senha_mestra, salt))
     return json.loads(f.decrypt(blob).decode())
 
 
-def adiciona(servico, usuario, senha):
-    dados = abre()
+def adiciona(senha_mestra, servico, usuario, senha):
+    dados = abre(senha_mestra)
     dados[servico] = {"usuario": usuario, "senha": senha}
-    salva(dados)
+    salva(senha_mestra, dados)
 
 
-def pega(servico):
-    return abre().get(servico)
+def pega(senha_mestra, servico):
+    return abre(senha_mestra).get(servico)
