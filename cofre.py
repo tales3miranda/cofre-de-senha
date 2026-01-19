@@ -52,3 +52,16 @@ def adiciona(senha_mestra, servico, usuario, senha):
 
 def pega(senha_mestra, servico):
     return abre(senha_mestra).get(servico)
+
+
+def lista(senha_mestra):
+    return sorted(abre(senha_mestra).keys())
+
+
+def remove(senha_mestra, servico):
+    dados = abre(senha_mestra)
+    if servico not in dados:
+        return False
+    del dados[servico]
+    salva(senha_mestra, dados)
+    return True
