@@ -47,6 +47,30 @@ python cli.py remove gmail
 
 A senha e a senha mestra são digitadas sem aparecer na tela. Qualquer comando aceita `-h` se quiser ver a ajuda.
 
+Saída de exemplo:
+
+```
+$ python3 cli.py gera
+SFJDS5Sr9@s19%vR
+
+$ python3 cli.py adiciona gmail
+usuário: tales@exemplo.com
+senha (deixa vazio que eu gero): 
+senha mestra: 
+guardado
+
+$ python3 cli.py lista
+senha mestra: 
+github
+gmail
+
+$ python3 cli.py pega gmail
+senha mestra: 
+gmail -> tales@exemplo.com / R1urtUDUEO98L*eg
+```
+
+(quando roda no terminal, usuário e senhas são digitados sem aparecer na tela — o que aparece aí é só pra mostrar o fluxo)
+
 ## Onde fica o cofre
 
 Nasce um arquivo `cofre.json` na pasta onde você rodar (apesar do nome, é binário cifrado, não dá pra ler). Ele está no `.gitignore` justamente pra você não subir suas senhas sem querer. Se quiser guardar em outro lugar, é só mudar o `ARQUIVO` no `cofre.py`.
